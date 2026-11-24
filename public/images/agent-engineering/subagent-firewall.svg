@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 148" width="560" height="148" role="img" aria-label="Scale-accurate comparison of 40,000 tokens read by a subagent versus 200 tokens returned to the parent context">
+  <defs>
+    <style>
+      .hd { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; font-size: 11px; font-weight: 500; }
+      .lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c5b56; font-size: 10.5px; }
+      .m { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 500; }
+    </style>
+  </defs>
+
+  <text x="128" y="16" class="hd">Context tokens consumed (drawn to scale: 100 tokens = 1 px)</text>
+
+  <!-- Row 1: Child subagent (40,000 tokens) -->
+  <text x="116" y="53" text-anchor="end" class="hd">Child subagent</text>
+  <text x="116" y="67" text-anchor="end" class="lbl">read-only window</text>
+  <rect x="128" y="38" width="400" height="28" rx="1.5" fill="#8c6718" fill-opacity="0.22" stroke="#8c6718" stroke-width="1"/>
+  <!-- 12 subtle file-read subdivisions -->
+  <line x1="161.3" y1="38" x2="161.3" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="194.7" y1="38" x2="194.7" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="228.0" y1="38" x2="228.0" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="261.3" y1="38" x2="261.3" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="294.7" y1="38" x2="294.7" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="328.0" y1="38" x2="328.0" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="361.3" y1="38" x2="361.3" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="394.7" y1="38" x2="394.7" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="428.0" y1="38" x2="428.0" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="461.3" y1="38" x2="461.3" y2="66" stroke="#fffff8" stroke-width="1"/><line x1="494.7" y1="38" x2="494.7" y2="66" stroke="#fffff8" stroke-width="1"/>
+  <text x="522" y="56" text-anchor="end" class="m" fill="#5e440d">40,000 tokens (12 files read)</text>
+
+  <!-- Row 2: Returned to parent (200 tokens = 2px!) -->
+  <text x="116" y="106" text-anchor="end" class="hd">Parent context</text>
+  <text x="116" y="120" text-anchor="end" class="lbl">report returned</text>
+  <rect x="128" y="91" width="2" height="28" fill="#1f6f5b"/>
+  <!-- Scale reference track (ultra-faint hairline showing full 40k span) -->
+  <line x1="134" y1="105" x2="528" y2="105" stroke="#e4e1d6" stroke-width="1" stroke-dasharray="2 3"/>
+  <text x="140" y="101" class="m" fill="#1f6f5b">200 tokens (0.5%)</text>
+  <text x="140" y="116" class="lbl">summary + file:line citations only (200:1 compression)</text>
+</svg>

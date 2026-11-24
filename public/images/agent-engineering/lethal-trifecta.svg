@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 236" width="312" height="236" role="img" aria-label="The lethal trifecta: private data, untrusted content, and external communication overlapping at exfiltration">
+  <defs>
+    <style>
+      .t { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; font-size: 11.5px; font-weight: 500; }
+      .center { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #8f231e; font-size: 11px; font-weight: 600; }
+      .sub { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c5b56; font-size: 9.8px; }
+    </style>
+  </defs>
+
+  <circle cx="156" cy="78" r="66" fill="#8c6718" fill-opacity="0.10" stroke="#8c6718" stroke-width="1.1"/>
+  <circle cx="109" cy="156" r="66" fill="#a83832" fill-opacity="0.09" stroke="#a83832" stroke-width="1.1"/>
+  <circle cx="203" cy="156" r="66" fill="#335c81" fill-opacity="0.10" stroke="#335c81" stroke-width="1.1"/>
+
+  <text x="156" y="56" text-anchor="middle" class="t">Private data</text>
+  <text x="156" y="70" text-anchor="middle" class="sub">code, keys, inbox</text>
+
+  <text x="80" y="164" text-anchor="middle" class="t">Untrusted</text>
+  <text x="80" y="178" text-anchor="middle" class="t">content</text>
+
+  <text x="232" y="164" text-anchor="middle" class="t">External</text>
+  <text x="232" y="178" text-anchor="middle" class="t">comms</text>
+
+  <text x="156" y="131" text-anchor="middle" class="center">Exfiltration</text>
+</svg>

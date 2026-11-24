@@ -1,16 +1,20 @@
 import { expect, test } from "@playwright/test";
+import { getAllPosts } from "../../lib/posts";
 
 test("published HTML has consistent search and social metadata", async ({ page, request }) => {
-  await page.goto("/blog/hello-world");
-  await expect(page).toHaveTitle("Hello, world | Sebastião Vicente");
-  for (const key of ["og:title", "twitter:title"]) {
-    await expect(page.locator(`meta[property="${key}"], meta[name="${key}"]`)).toHaveAttribute("content", "Hello, world");
+  const publishedLocal = getAllPosts({ includeDrafts: false }).filter((post) => !post.external);
+  for (const post of publishedLocal) {
+    await page.goto(`/blog/${post.slug}`);
+    await expect(page).toHaveTitle(`${post.title} | Sebastião Vicente`);
+    for (const key of ["og:title", "twitter:title"]) {
+      await expect(page.locator(`meta[property="${key}"], meta[name="${key}"]`)).toHaveAttribute("content", post.title);
+    }
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://sebastiaovicente.com/blog/${post.slug}/`);
+    await expect(page.locator('link[type="application/rss+xml"]')).toHaveCount(1);
+    const json = JSON.parse(await page.locator('script[type="application/ld+json"]').innerHTML());
+    expect(json["@type"]).toBe("BlogPosting");
+    expect(json.author.name).toBe("Sebastião Vicente");
   }
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://sebastiaovicente.com/blog/hello-world/");
-  await expect(page.locator('link[type="application/rss+xml"]')).toHaveCount(1);
-  const json = JSON.parse(await page.locator('script[type="application/ld+json"]').innerHTML());
-  expect(json["@type"]).toBe("BlogPosting");
-  expect(json.author.name).toBe("Sebastião Vicente");
   await page.goto("/blog");
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://sebastiaovicente.com/blog/");
   for (const url of ["/blog/link-example", "/blog/does-not-exist", "/does-not-exist"]) {

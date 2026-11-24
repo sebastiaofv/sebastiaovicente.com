@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 286" width="600" height="286" role="img" aria-label="Agent harness architecture diagram">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4a4944"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8b887e"/>
+    </marker>
+    <style>
+      .t { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; font-size: 12px; font-weight: 500; }
+      .sub { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c5b56; font-size: 10.5px; }
+      .lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c5b56; font-size: 10px; }
+      .tag { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #78756c; font-size: 9.5px; letter-spacing: 0.08em; font-weight: 500; }
+      .m { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: #4a4944; font-size: 10px; }
+    </style>
+  </defs>
+
+  <!-- Harness boundary -->
+  <rect x="14" y="68" width="572" height="98" rx="8" fill="#f7f6ee" fill-opacity="0.55" stroke="#aba79b" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="26" y="83" class="tag">HARNESS</text>
+
+  <!-- Top row: User & Model -->
+  <rect x="150" y="14" width="88" height="32" rx="5" fill="#f2f1ea" stroke="#8a877d" stroke-width="1"/>
+  <text x="194" y="34" text-anchor="middle" class="t">User</text>
+
+  <rect x="358" y="14" width="110" height="32" rx="5" fill="#335c81" fill-opacity="0.11" stroke="#335c81" stroke-width="1.2"/>
+  <text x="413" y="34" text-anchor="middle" class="t">Model &#960;</text>
+
+  <!-- Harness nodes -->
+  <rect x="28" y="96" width="96" height="52" rx="5" fill="#8c6718" fill-opacity="0.09" stroke="#8c6718" stroke-width="1"/>
+  <text x="76" y="118" text-anchor="middle" class="t">Store M</text>
+  <text x="76" y="134" text-anchor="middle" class="sub">memory, logs</text>
+
+  <rect x="150" y="96" width="88" height="52" rx="5" fill="#1f6f5b" fill-opacity="0.09" stroke="#1f6f5b" stroke-width="1"/>
+  <text x="194" y="118" text-anchor="middle" class="t">Loop</text>
+  <text x="194" y="134" text-anchor="middle" class="sub">control</text>
+
+  <rect x="274" y="96" width="104" height="52" rx="5" fill="#1f6f5b" fill-opacity="0.09" stroke="#1f6f5b" stroke-width="1"/>
+  <text x="326" y="118" text-anchor="middle" class="t">Context &#966;</text>
+  <text x="326" y="134" text-anchor="middle" class="sub">builder</text>
+
+  <rect x="462" y="96" width="108" height="52" rx="5" fill="#1f6f5b" fill-opacity="0.09" stroke="#1f6f5b" stroke-width="1"/>
+  <text x="516" y="118" text-anchor="middle" class="t">Gate g</text>
+  <text x="516" y="134" text-anchor="middle" class="sub">permissions</text>
+
+  <!-- Bottom row: Environment & Evaluator -->
+  <rect x="454" y="198" width="124" height="46" rx="5" fill="#a83832" fill-opacity="0.08" stroke="#a83832" stroke-width="1"/>
+  <text x="516" y="218" text-anchor="middle" class="t">Environment E</text>
+  <text x="516" y="233" text-anchor="middle" class="sub">tools &amp; state</text>
+
+  <rect x="228" y="236" width="118" height="34" rx="5" fill="#335c81" fill-opacity="0.08" stroke="#6f6c63" stroke-width="1"/>
+  <text x="287" y="257" text-anchor="middle" class="t">Evaluator R</text>
+
+  <!-- Solid edges -->
+  <!-- User -> Loop -->
+  <line x1="194" y1="46" x2="194" y2="94" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="202" y="61" class="lbl">task</text>
+
+  <!-- Store <-> Loop -->
+  <line x1="126" y1="122" x2="148" y2="122" stroke="#4a4944" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Loop -> Context -->
+  <line x1="238" y1="122" x2="272" y2="122" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="255" y="115" text-anchor="middle" class="m">h_t</text>
+
+  <!-- Context -> Model -->
+  <line x1="346" y1="96" x2="392" y2="48" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="354" y="65" class="m">c_t</text>
+
+  <!-- Model -> Gate -->
+  <line x1="436" y1="46" x2="494" y2="94" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="476" y="65" class="m">a_t</text>
+
+  <!-- Gate -> Environment -->
+  <line x1="516" y1="148" x2="516" y2="196" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="524" y="182" class="lbl">if allowed</text>
+
+  <!-- Environment -> Loop (observation) -->
+  <path d="M 454 214 L 194 214 L 194 150" fill="none" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="324" y="207" text-anchor="middle" class="lbl">observation o_t</text>
+
+  <!-- Dashed evaluation edges -->
+  <path d="M 76 148 L 76 253 L 226 253" fill="none" stroke="#8b887e" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow-muted)"/>
+  <path d="M 516 244 L 516 253 L 348 253" fill="none" stroke="#8b887e" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow-muted)"/>
+  <text x="434" y="267" text-anchor="middle" class="lbl">final state</text>
+</svg>

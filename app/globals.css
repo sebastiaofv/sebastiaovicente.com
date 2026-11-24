@@ -18,6 +18,14 @@
   --container-column: 600px;
 }
 
+:root {
+  --tufte-bg: #fffff8;
+  --tufte-fg: #111111;
+  --tufte-muted: #5c5b56;
+  --tufte-rule: #d8d5c9;
+  --tufte-surface: #f7f6ee;
+}
+
 /* Dark palette. Applied when the OS says dark and the reader hasn't forced
    light, or when they've explicitly chosen dark. These must be plain
    custom-property overrides, not a nested @theme block — Tailwind v4 hoists
@@ -30,6 +38,11 @@
     --color-faint: #1f1f1f;
     --color-accent: #ededed;
     --color-card: #191919;
+    --tufte-bg: #111110;
+    --tufte-fg: #e7e4dc;
+    --tufte-muted: #9a968c;
+    --tufte-rule: #2d2c28;
+    --tufte-surface: #181816;
   }
 }
 
@@ -40,6 +53,11 @@
   --color-faint: #1f1f1f;
   --color-accent: #ededed;
   --color-card: #191919;
+  --tufte-bg: #111110;
+  --tufte-fg: #e7e4dc;
+  --tufte-muted: #9a968c;
+  --tufte-rule: #2d2c28;
+  --tufte-surface: #181816;
 }
 
 html {
@@ -171,17 +189,20 @@ body {
 /* rehype-pretty-code emits one DOM carrying --shiki-light and --shiki-dark on
    every token (defaultColor: false). Pick the right variable per theme rather
    than shipping two copies of each block. */
-.prose pre span {
+.prose pre span,
+.tufte-post pre span {
   color: var(--shiki-light);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .prose pre span {
+  :root:not([data-theme="light"]) .prose pre span,
+  :root:not([data-theme="light"]) .tufte-post pre span {
     color: var(--shiki-dark);
   }
 }
 
-:root[data-theme="dark"] .prose pre span {
+:root[data-theme="dark"] .prose pre span,
+:root[data-theme="dark"] .tufte-post pre span {
   color: var(--shiki-dark);
 }
 
@@ -218,6 +239,516 @@ body {
 .prose { overflow-wrap: anywhere; }
 .prose table { display: block; max-width: 100%; overflow-x: auto; margin-bottom: 20px; }
 .prose th, .prose td { padding: 8px 12px; border: 1px solid var(--color-faint); }
+
+/* ---------- tufte blog posts ---------- */
+/* Scoped to local article pages so the home page and blog index keep the sans grid. */
+
+body:has(.tufte-post) {
+  background: var(--tufte-bg);
+  color: var(--tufte-fg);
+}
+
+.tufte-shell {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 80px 24px 160px;
+}
+
+@media (min-width: 640px) {
+  .tufte-shell {
+    padding: 64px 40px 160px;
+  }
+}
+
+@media (min-width: 1060px) {
+  .tufte-shell {
+    max-width: 984px;
+  }
+}
+
+.tufte-post {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--tufte-fg);
+  counter-reset: sidenote-counter;
+  overflow-wrap: break-word;
+  display: flow-root;
+}
+
+.tufte-header,
+.tufte-body > :not(.tufte-fullwidth):not(.tufte-marginfigure) {
+  width: 100%;
+}
+
+@media (min-width: 1060px) {
+  .tufte-header,
+  .tufte-body > :not(.tufte-fullwidth):not(.tufte-marginfigure) {
+    width: 536px;
+    max-width: 100%;
+  }
+}
+
+.tufte-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(1.45rem, 3vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.tufte-byline {
+  margin: 0 0 2.4rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--tufte-muted);
+}
+
+.tufte-byline a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--tufte-rule);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+
+.tufte-byline a:hover {
+  color: var(--tufte-fg);
+  text-decoration-color: var(--tufte-fg);
+}
+
+.tufte-draft-badge {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--tufte-rule);
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.08em;
+}
+
+.tufte-body p {
+  margin: 0 0 1.25rem;
+}
+
+.tufte-body h2 {
+  margin: 2.6rem 0 0.85rem;
+  font-weight: 500;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--tufte-fg);
+}
+
+.tufte-body h3 {
+  margin: 1.9rem 0 0.65rem;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--tufte-muted);
+}
+
+.tufte-body a {
+  color: var(--tufte-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--tufte-muted);
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color 150ms ease;
+}
+
+.tufte-body a:hover {
+  text-decoration-color: var(--tufte-fg);
+}
+
+.tufte-body strong {
+  font-weight: 600;
+}
+
+.tufte-body ul,
+.tufte-body ol {
+  margin: 0 0 1.35rem;
+  padding-left: 1.4rem;
+}
+
+.tufte-body ul {
+  list-style: disc;
+}
+
+.tufte-body ol {
+  list-style: decimal;
+}
+
+.tufte-body li {
+  margin-bottom: 0.45rem;
+}
+
+.tufte-body li::marker {
+  color: var(--tufte-muted);
+}
+
+.tufte-body blockquote {
+  margin: 1.6rem 0;
+  padding-left: 1.25rem;
+  border-left: 1.5px solid var(--tufte-rule);
+  font-style: italic;
+  color: var(--tufte-muted);
+}
+
+.tufte-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.tufte-body hr {
+  width: 38%;
+  margin: 2.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--tufte-rule);
+}
+
+.tufte-body img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.75rem 0;
+  border-radius: 2px;
+}
+
+/* Booktabs-style tables: crisp horizontal rules, no vertical gridlines. */
+.tufte-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.75rem 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  border-top: 1.5px solid var(--tufte-fg);
+  border-bottom: 1.5px solid var(--tufte-fg);
+}
+
+@media (max-width: 639px) {
+  .tufte-body table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+.tufte-body thead {
+  border-bottom: 1px solid var(--tufte-rule);
+}
+
+.tufte-body th {
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--tufte-muted);
+}
+
+.tufte-body td {
+  padding: 0.48rem 0.75rem;
+  vertical-align: top;
+}
+
+.tufte-body tbody tr:first-child td {
+  padding-top: 0.65rem;
+}
+
+.tufte-body tbody tr:last-child td {
+  padding-bottom: 0.65rem;
+}
+
+.tufte-body th:first-child,
+.tufte-body td:first-child {
+  padding-left: 0;
+}
+
+.tufte-body th:last-child,
+.tufte-body td:last-child {
+  padding-right: 0;
+}
+
+.tufte-body code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.tufte-body :not(pre) > code {
+  padding: 0.12em 0.34em;
+  border-radius: 3px;
+  background: var(--tufte-surface);
+  border: 1px solid color-mix(in srgb, var(--tufte-rule) 65%, transparent);
+}
+
+.tufte-body pre {
+  margin: 1.5rem 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: var(--tufte-surface);
+  border: 1px solid var(--tufte-rule);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.tufte-body pre code {
+  display: grid;
+  font-size: inherit;
+}
+
+.tufte-body [data-line] {
+  padding: 0 2px;
+}
+
+.tufte-body [data-highlighted-line] {
+  background: color-mix(in srgb, var(--tufte-rule) 45%, transparent);
+}
+
+/* KaTeX math in blog posts */
+.tufte-post .katex {
+  font-size: 1.04em;
+}
+
+.tufte-post .katex-display {
+  margin: 1.5rem 0;
+  padding: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tufte-post .katex-display > .katex {
+  font-size: 1.08em;
+}
+
+/* Tufte components: NewThought, Epigraph, FullWidth, Sidenote, MarginNote */
+.tufte-newthought {
+  font-size: 0.84em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tufte-epigraph {
+  margin: 0 0 2.25rem;
+}
+
+.tufte-epigraph blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-style: italic;
+  color: var(--tufte-fg);
+}
+
+.tufte-epigraph footer {
+  margin-top: 0.45rem;
+  text-align: right;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--tufte-muted);
+}
+
+.tufte-fullwidth {
+  width: 100%;
+  margin: 2.25rem 0;
+  clear: both;
+}
+
+.tufte-figure {
+  margin: 2rem 0;
+  clear: both;
+}
+
+.tufte-figure img,
+.tufte-marginfigure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.tufte-figure figcaption,
+.tufte-marginfigure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--tufte-muted);
+}
+
+.tufte-marginfigure {
+  max-width: 340px;
+  margin: 1.75rem auto;
+}
+
+@media (min-width: 1060px) {
+  .tufte-body > .tufte-figure:not(.tufte-fullwidth) {
+    display: grid;
+    grid-template-columns: 536px 312px;
+    column-gap: 56px;
+    align-items: start;
+    width: 904px;
+    max-width: none;
+  }
+
+  .tufte-body > .tufte-figure:not(.tufte-fullwidth) figcaption {
+    margin-top: 0.15rem;
+  }
+
+  .tufte-body > .tufte-figure.tufte-fullwidth {
+    display: block;
+    width: 904px;
+    max-width: none;
+  }
+
+  .tufte-body > .tufte-figure.tufte-fullwidth figcaption {
+    max-width: 536px;
+    margin-top: 0.65rem;
+  }
+
+  .tufte-body > .tufte-marginfigure {
+    float: right;
+    clear: right;
+    width: 312px;
+    max-width: 312px;
+    margin: 0.2rem 0 1.35rem 56px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tufte-figure img[src$=".svg"],
+  :root:not([data-theme="light"]) .tufte-marginfigure img[src$=".svg"] {
+    filter: invert(0.91) hue-rotate(180deg);
+  }
+}
+
+:root[data-theme="dark"] .tufte-figure img[src$=".svg"],
+:root[data-theme="dark"] .tufte-marginfigure img[src$=".svg"] {
+  filter: invert(0.91) hue-rotate(180deg);
+}
+
+.tufte-note-wrap {
+  display: inline;
+}
+
+.tufte-margin-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tufte-sidenote-ref {
+  counter-increment: sidenote-counter;
+  cursor: pointer;
+}
+
+.tufte-sidenote-ref::after {
+  content: counter(sidenote-counter);
+  position: relative;
+  top: -0.45em;
+  left: 0.12em;
+  padding-right: 0.18em;
+  font-size: 0.72em;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--tufte-muted);
+}
+
+.tufte-margin-ref {
+  display: inline;
+  cursor: pointer;
+  padding: 0 0.2em;
+  font-size: 0.85em;
+  color: var(--tufte-muted);
+  user-select: none;
+}
+
+.tufte-margin-toggle:focus-visible + .tufte-sidenote-ref,
+.tufte-margin-toggle:focus-visible + .tufte-margin-ref {
+  outline: 1.5px solid var(--tufte-fg);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.tufte-sidenote,
+.tufte-marginnote {
+  display: none;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--tufte-muted);
+}
+
+.tufte-sidenote::before {
+  content: counter(sidenote-counter) ". ";
+  font-variant-numeric: lining-nums;
+  color: var(--tufte-fg);
+}
+
+.tufte-margin-toggle:checked ~ .tufte-sidenote,
+.tufte-margin-toggle:checked ~ .tufte-marginnote {
+  display: block;
+  float: left;
+  clear: both;
+  width: 94%;
+  margin: 0.7rem 0 1rem 3%;
+  padding-left: 0.85rem;
+  border-left: 1.5px solid var(--tufte-rule);
+}
+
+@media (min-width: 1060px) {
+  .tufte-margin-toggle {
+    display: none;
+  }
+
+  .tufte-sidenote-ref {
+    cursor: default;
+  }
+
+  .tufte-margin-ref {
+    display: none;
+  }
+
+  .tufte-sidenote,
+  .tufte-marginnote {
+    display: block;
+    float: right;
+    clear: right;
+    width: 312px;
+    margin-right: -368px;
+    margin-top: 0.22rem;
+    margin-bottom: 1.15rem;
+    padding-left: 0;
+    border-left: 0;
+    font-size: 0.85rem;
+    line-height: 1.48;
+  }
+
+  .tufte-sidenote::before {
+    content: counter(sidenote-counter) " ";
+    position: relative;
+    top: -0.3em;
+    font-size: 0.78em;
+    color: var(--tufte-muted);
+  }
+}
 
 .skip-link {
   position: fixed;
