@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 264" width="600" height="264" role="img" aria-label="Pipeline from 14 Bitcoin market feeds to cross-venue linear prediction and execution">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4a4944"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8b887e"/>
+    </marker>
+    <style>
+      .t { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; font-size: 11.5px; font-weight: 500; }
+      .sub { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c5b56; font-size: 10px; }
+      .tag { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #78756c; font-size: 9px; letter-spacing: 0.08em; font-weight: 500; }
+      .m { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: #4a4944; font-size: 9.5px; }
+    </style>
+  </defs>
+
+  <!-- Feature construction boundary -->
+  <rect x="136" y="12" width="308" height="162" rx="8" fill="#f7f6ee" fill-opacity="0.55" stroke="#aba79b" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="148" y="27" class="tag">CROSS-SECTIONAL FEATURE PIPELINE</text>
+
+  <!-- Stage 1: 14 venues -->
+  <rect x="12" y="48" width="98" height="90" rx="5" fill="#f2f1ea" stroke="#8a877d" stroke-width="1"/>
+  <text x="61" y="70" text-anchor="middle" class="t">14 Venues</text>
+  <text x="61" y="86" text-anchor="middle" class="sub">11 perpetuals</text>
+  <text x="61" y="100" text-anchor="middle" class="sub">2 quarterly fut.</text>
+  <text x="61" y="114" text-anchor="middle" class="sub">1 spot (&gt;30 GB/d)</text>
+  <text x="61" y="129" text-anchor="middle" class="m">L2 + trades</text>
+
+  <!-- Stage 2: 50ms alignment -->
+  <rect x="150" y="48" width="124" height="50" rx="5" fill="#8c6718" fill-opacity="0.09" stroke="#8c6718" stroke-width="1"/>
+  <text x="212" y="69" text-anchor="middle" class="t">50 ms Grid</text>
+  <text x="212" y="84" text-anchor="middle" class="sub">forward-fill &amp; USD norm.</text>
+
+  <!-- Stage 3: 5 base features -->
+  <rect x="304" y="42" width="126" height="62" rx="5" fill="#1f6f5b" fill-opacity="0.09" stroke="#1f6f5b" stroke-width="1"/>
+  <text x="367" y="61" text-anchor="middle" class="t">5 Base Features</text>
+  <text x="367" y="76" text-anchor="middle" class="m">IMB&#x1d43;, IMB&#x1d47;, TFI</text>
+  <text x="367" y="91" text-anchor="middle" class="m">PRET, DIV</text>
+
+  <!-- Stage 4: Linearization + horizon -->
+  <rect x="150" y="116" width="280" height="44" rx="5" fill="#335c81" fill-opacity="0.09" stroke="#335c81" stroke-width="1"/>
+  <text x="290" y="135" text-anchor="middle" class="t">Linearization &amp; Horizon Selection</text>
+  <text x="290" y="150" text-anchor="middle" class="sub">step-pruning on TFI/PRET (Feb 21) &#xb7; best lookback &#948;*</text>
+
+  <!-- Stage 5: Linear models -->
+  <rect x="470" y="42" width="118" height="118" rx="5" fill="#335c81" fill-opacity="0.11" stroke="#335c81" stroke-width="1.2"/>
+  <text x="529" y="64" text-anchor="middle" class="t">Linear Models</text>
+  <text x="529" y="80" text-anchor="middle" class="sub">500 ms / 1000 ms</text>
+  <line x1="484" y1="90" x2="574" y2="90" stroke="#d8d5c9" stroke-width="0.9"/>
+  <text x="529" y="106" text-anchor="middle" class="m">OLS (70 feat.)</text>
+  <text x="529" y="124" text-anchor="middle" class="m">LASSO (&#955; grid)</text>
+  <text x="529" y="142" text-anchor="middle" class="m">Meta (5 feat.)</text>
+
+  <!-- Stage 6: Two downstream evaluations -->
+  <rect x="136" y="204" width="214" height="48" rx="5" fill="#a83832" fill-opacity="0.08" stroke="#a83832" stroke-width="1"/>
+  <text x="243" y="224" text-anchor="middle" class="t">Taker Walk-Forward</text>
+  <text x="243" y="240" text-anchor="middle" class="sub">PnL&#x2081; (0 fee) &#xb7; PnL&#x2082; (default) &#xb7; PnL&#x2083; (VIP)</text>
+
+  <rect x="374" y="204" width="214" height="48" rx="5" fill="#1f6f5b" fill-opacity="0.10" stroke="#1f6f5b" stroke-width="1.1"/>
+  <text x="481" y="224" text-anchor="middle" class="t">Live Maker Experiment (metaMM)</text>
+  <text x="481" y="240" text-anchor="middle" class="sub">Bybit BTC/USD &#xb7; $1.54M turnover</text>
+
+  <!-- Edges -->
+  <line x1="110" y1="73" x2="148" y2="73" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="274" y1="73" x2="302" y2="73" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="367" y1="104" x2="367" y2="114" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="430" y1="138" x2="468" y2="138" stroke="#4a4944" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="450" y="131" text-anchor="middle" class="m">70</text>
+
+  <!-- Model -> Evaluations -->
+  <path d="M 500 160 L 500 186 L 243 186 L 243 202" fill="none" stroke="#4a4944" stroke-width="1.15" marker-end="url(#arrow)"/>
+  <path d="M 552 160 L 552 186 L 481 186 L 481 202" fill="none" stroke="#4a4944" stroke-width="1.15" marker-end="url(#arrow)"/>
+  <text x="367" y="182" text-anchor="middle" class="sub">out-of-sample (Feb 28&#x2013;Mar 1) &amp; live trading (Jul 2021)</text>
+</svg>

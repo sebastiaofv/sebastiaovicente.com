@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 242" width="312" height="242" role="img" aria-label="Comparison of two venues with the same 5 bps net exchange take: a low-fee natural leader and a high-fee, high-rebate natural laggard">
+  <defs>
+    <style>
+      .hd { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; font-size: 11px; font-weight: 500; }
+      .lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c5b56; font-size: 9.8px; }
+      .m { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 500; }
+      .tag { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 9px; letter-spacing: 0.05em; font-weight: 500; }
+    </style>
+  </defs>
+
+  <text x="8" y="16" class="hd">Same exchange net take (fee &#x2212; rebate = 5 bps)</text>
+
+  <!-- Scale bar: 1 bps = 22 px, x0 = 18 -->
+  <!-- Venue A: Low fee / zero rebate = Natural leader -->
+  <text x="8" y="46" class="hd" fill="#335c81">Venue A &#xb7; Natural leader</text>
+  <text x="8" y="60" class="lbl">low taker hurdle; makers cancel fast</text>
+  <rect x="18" y="69" width="110" height="22" rx="2" fill="#335c81" fill-opacity="0.16" stroke="#335c81" stroke-width="1"/>
+  <text x="73" y="83.5" text-anchor="middle" class="m" fill="#335c81">taker fee: 5 bps</text>
+  <text x="136" y="83.5" class="lbl">rebate: 0 bps</text>
+
+  <!-- Venue B: High fee / high rebate = Natural laggard -->
+  <text x="8" y="126" class="hd" fill="#8c6718">Venue B &#xb7; Natural laggard</text>
+  <text x="8" y="140" class="lbl">high taker hurdle; rebate cushions passive quotes</text>
+  <rect x="18" y="149" width="110" height="22" rx="2" fill="#8c6718" fill-opacity="0.16" stroke="#8c6718" stroke-width="1"/>
+  <rect x="128" y="149" width="110" height="22" rx="2" fill="#1f6f5b" fill-opacity="0.16" stroke="#1f6f5b" stroke-width="1"/>
+  <text x="73" y="163.5" text-anchor="middle" class="m" fill="#8c6718">net 5 bps</text>
+  <text x="183" y="163.5" text-anchor="middle" class="m" fill="#1f6f5b">rebate: +5 bps</text>
+
+  <!-- Brace showing total 10 bps taker fee on Venue B -->
+  <line x1="18" y1="178" x2="238" y2="178" stroke="#78756c" stroke-width="0.9"/>
+  <line x1="18" y1="175" x2="18" y2="181" stroke="#78756c" stroke-width="0.9"/>
+  <line x1="238" y1="175" x2="238" y2="181" stroke="#78756c" stroke-width="0.9"/>
+  <text x="128" y="192" text-anchor="middle" class="m" fill="#5c5b56">taker hurdle: E[ret] &gt; 10 bps</text>
+
+  <!-- Takeaway strip -->
+  <line x1="8" y1="206" x2="304" y2="206" stroke="#d8d5c9" stroke-width="0.9"/>
+  <text x="8" y="222" class="lbl">Taker alpha exists only when lag exceeds the fee</text>
+  <text x="8" y="235" class="lbl">regime (e.g., FTX). High-rebate laggards favor makers.</text>
+</svg>

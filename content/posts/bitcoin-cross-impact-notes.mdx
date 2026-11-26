@@ -1,0 +1,179 @@
+---
+title: "Notes on fragmentation and cross-impact in Bitcoin markets"
+date: "2026-11-26"
+description: "Reading notes on Albers et al. (2021): sub-second Bitcoin price formation across 14 venues, microstructural features, fee-driven lead-lag structure, linear models, and live market-making."
+---
+
+<NewThought>Bitcoin does not trade on one exchange.</NewThought> Liquidity splits across five to ten independent venues, and within each venue across perpetual swaps, quarterly futures, and spot pairs. These markets differ in tick size, margin currency, server location, and fee schedule. Because no prime broker cross-collateralizes positions across exchanges, arbitrageurs must fund both legs separately, and cross-venue price gaps can persist at least over network propagation times.
+
+These notes summarize [Fragmentation, Price Formation, and Cross-Impact in Bitcoin Markets](https://arxiv.org/abs/2108.09750) (Albers, Cucuringu, Howison & Shestopaloff, 2021).<Sidenote>Jakob Albers, Mihai Cucuringu, Sam Howison (University of Oxford) and Alexander Y. Shestopaloff (Queen Mary University of London), arXiv:2108.09750, August 2021.</Sidenote> The authors collect Level 2 orderbook snapshots and trade feeds from the 14 most liquid Bitcoin markets in February 2021. From those feeds they construct five microstructural features per venue, map a sub-second leader-lagger network, fit three families of linear return models ($500\text{ ms}$ and $1000\text{ ms}$ horizons), and evaluate both simulated taker strategies and a live passive maker bot on Bybit.
+
+<Figure
+  src="/images/bitcoin-cross-impact/feature-pipeline.svg"
+  alt="Pipeline from 14 fragmented Bitcoin venues through 50 ms resampling, five microstructural features, nonlinear transforms, and three linear model families to taker backtests and a live maker experiment"
+  caption="End-to-end pipeline in Albers et al. (2021). Asynchronous Level 2 snapshots and trades from 14 venues (>30 GB/day) are aligned to a 50 ms grid, transformed into 70 covariates, and evaluated through out-of-sample taker walk-forwards and a live maker deployment."
+/>
+
+## Market universe, data, and execution cost
+
+By early 2021, Bitcoin derivatives volume exceeded spot volume by more than five to one, reversing the pre-2019 balance. Perpetual swaps, introduced by Bitmex in 2014 and replicated on competing exchanges, carried most of that volume and routinely exceeded \$50B in combined daily turnover. A perpetual contract tracks a spot index through an eight-hour funding payment exchanged between longs and shorts whenever the contract drifts from spot.<Sidenote>Because derivatives volume dwarfs the underlying spot baskets, exchanges often trim extreme constituents from index prices to resist manipulation near futures expiry (the "tail wagging the dog" problem).</Sidenote>
+
+Using real-time trade feeds from February 2021, the authors select 14 liquid markets while excluding venues suspected of wash trading or misreported volumes (citing the 2019 Bitwise report). The sample contains 11 perpetual swaps, two quarterly futures contracts (Huobi and Okex), and one spot market (Huobi `BTC/USDT`). Derivatives split across BTC-margined contracts referencing BTC/USD spot baskets (typically Coinbase, Bitstamp, and Kraken), USDT-margined contracts referencing BTC/USDT baskets (Binance, Huobi, and Okex), and FTX's cross-margined perpetual. Maximum leverage reaches $100\times$ to $125\times$, so small adverse price moves can trigger forced liquidations and cascades of market orders.
+
+Orderbook and trade updates arrive asynchronously over exchange websockets. Snapshot intervals range from $5\text{ ms}$ to $200\text{ ms}$ (commonly floored near $20\text{ ms}$, though Bitmex and Deribit reach single-digit milliseconds during volatility), with 25 to 75 book levels per venue and more than $30\text{ GB}$ of raw data per day. Because exchanges publish snapshots rather than order-by-order Level 3 messages, the authors resample both books and trades to a uniform $50\text{ ms}$ grid. They forward-fill missing snapshots, convert all trade sizes to USD, and compute a $50\text{ ms}$ volume-weighted average price (VWAP) per venue. The offline study uses February 21, 2021 for transform calibration, February 22–27 for training, and February 28–March 1 for out-of-sample testing.
+
+Execution cost for an aggressive (taker) order splits into two terms:
+
+$$
+\text{execution cost} = \text{taker fee} + \text{spread}
+$$
+
+Here "spread" includes both the quoted half-spread and any slippage from walking deeper levels. Across all orders larger than \$100k between February 15 and 27, 2021, the authors observe an inverse relationship between the two terms. Venues with low VIP taker fees (FTX at $1.5\text{ bps}$, Binance USDT perpetual at $1.53\text{ bps}$) have thinner top-of-book depth and larger execution impact, whereas high-taker-fee venues (Bitmex and Bybit at $7.5\text{ bps}$) carry denser liquidity near the top quote.<MarginNote>VIP fee tiers typically require \$500M to \$1B in monthly notional volume plus native exchange token holdings on Binance, FTX, or Huobi. Default taker fees range from 4 bps to 7.5 bps across the 14 venues.</MarginNote>
+
+## Five microstructural features
+
+Price changes on a limit orderbook reflect aggressive flow (market orders and marketable limits) and passive flow (limit submissions and cancellations). The authors build five base features per venue $i \in \{1, \ldots, 14\}$, producing 70 covariates.
+
+**1. Depth-based orderbook imbalance ($IMB^{a,i}_t, IMB^{b,i}_t$).** Classical top-of-book imbalance $(b - a)/(b + a)$ ignores deeper levels and breaks down during volatility spikes, when small quotes sit at the inside spread. In one Bitmex snapshot shortly after a volatility spike, classical imbalance reads $+0.69$, pointing upward even though deeper ask liquidity far exceeds bid liquidity. Adding \$5,000 to the top ask flips that classical score to $-0.42$. Weighted depth extensions require venue-specific decay weights that depend on tick size (\$0.10 on Binance vs. \$1.00 on FTX) and fee structure.
+
+The authors instead define two one-sided cost-to-trade features in basis points:
+
+$$
+IMB^{a,i}_t := \left(\frac{p^i_{a,t}(N_i)}{p^i_{a,t}(1)} - 1\right)\cdot 10000, \qquad
+IMB^{b,i}_t := \left(\frac{p^i_{b,t}(1)}{p^i_{b,t}(N_i)} - 1\right)\cdot 10000
+$$
+
+Here $p^i_{a,t}(x)$ is the average execution price of a market buy of size $x$ (so $p^i_{a,t}(1)$ is the top ask), and $p^i_{b,t}(x)$ is the corresponding sell price. The reference size $N_i$ equals the average of median bid and ask liquidity within $5\text{ bps}$ of the top of the book. In the volatile Bitmex snapshot, $(IMB^a, IMB^b) \approx (1, 7.4)$, which captures thin bids and dense asks. When both sides thin out during stress, both values increase and reflect that uncertainty directly. In univariate OLS regressions predicting $500\text{ ms}$ returns on the Bybit BTC perpetual (February 22–27), $IMB^a - IMB^b$ beats $(b-a)/(b+a)$ on all 14 source markets, raising average $R^2$ by $0.019$ (classical imbalance reaches roughly $58\%$ of the depth-based $R^2$).
+
+**2. Trade flow imbalance ($TFI^{i,\delta}_t$).** Over lookback windows $\delta \in \{100, 250, 500, 1000, 2000\}\text{ ms}$, signed aggressive dollar volume is:
+
+$$
+TFI^{i,\delta}_t := B^i_{[t-\delta, t]} - S^i_{[t-\delta, t]}
+$$
+
+This is the aggressive component of the order flow imbalance (OFI) introduced by Cont, Kukanov & Stoikov (2014).<Sidenote>Cont et al. (2014) reported contemporaneous return $R^2$ near 60% from full OFI on equities. Level 2 snapshots prevent computing passive submissions and cancellations directly here, and the authors hypothesize that passive updates on crypto venues are largely reactive market-maker responses to aggressive flow.</Sidenote> Using raw USD differences rather than $(B-S)/(B+S)$ prevents a \$1 unopposed buy from matching the signal of a \$10M buy sweep.
+
+**3. Past returns ($PRET^{i,\delta}_t$).** Over the same five lookback windows, past return in basis points is $PRET^{i,\delta}_t = (p^i_t / p^i_{t-\delta} - 1)\cdot 10000$. Using the $50\text{ ms}$ trade VWAP as $p^i_t$ rather than last trade price removes ambiguity when a single sweep crosses multiple levels.
+
+**4. Mean divergence ($DIV^{i,j,\Delta}_t$).** Raw cross-venue price spreads $d(p^i_t, p^j_t) = (p^i_t / p^j_t - 1)\cdot 10000$ predict poorly at sub-second horizons because four slow wedges separate venue prices. First, prices can fluctuate inside a no-arbitrage band equal to the sum of the two taker fees. Second, quarterly futures carry a nonzero basis. Third, USD/USDT rate deviations require days of bank settlement to arbitrage. Fourth, regional and KYC restrictions segment demand (as in the Kimchi premium). Subtracting a rolling mean over $\Delta \in \{5, 9, 19, 38, 75, 150, 300, 600\}\text{ s}$ removes those slow offsets:
+
+$$
+DIV^{i,j,\Delta}_t := d(p^i_t, p^j_t) - \operatorname{rolling}^{\Delta}\!\left(d(p^i_t, p^j_t)\right)
+$$
+
+Predicting $500\text{ ms}$ Bybit BTC perpetual returns at $\Delta = 150\text{ s}$, replacing raw price spreads with $DIV$ increases average univariate $R^2$ by $0.074$, a 15-fold jump. On the two quarterly futures contracts, where basis dominates raw spreads, $R^2$ increases more than 70-fold (`hbdm_BTC_CQ` from $0.0017$ to $0.1224$; `okex_BTC-USD-210326` from $0.0015$ to $0.1190$).
+
+<Figure
+  src="/images/bitcoin-cross-impact/orderbook-vs-divergence.svg"
+  alt="Dumbbell charts comparing classical vs depth-based orderbook imbalance R squared and raw price difference vs rolling-mean divergence R squared"
+  caption="Univariate OLS R² predicting 500 ms returns on Bybit BTC perpetual across top source venues (Tables 3 and 4 of Albers et al., 2021). Depth-based IMB improves on classical imbalance for every venue; purging rolling mean spreads produces a 15× average jump and >70× on quarterly futures."
+/>
+
+### Concave trade impact and horizon selection
+
+Because $TFI$ is denominated in USD while returns are dimensionless basis points, the empirical relationship between $500\text{ ms}$ trade flow and future returns is concave and sigmoid-like, consistent with earlier equity impact studies.<Sidenote>Potters & Bouchaud (2003) and Plerou et al. (2002) reported similar concave impact curves. Albers et al. suggest that extreme 500 ms trade bursts often stem from forced liquidations or unsophisticated execution rather than informed flow, leading market makers to discount marginal flow in the tails.</Sidenote> To keep downstream models linear, the authors calibrate an odd monotone step function on February 21 data:
+
+$$
+f_T(x) := \operatorname{sgn}(x) \sum_{\tau \in T} \mathbf{1}\{|x| \geq \tau\}
+$$
+
+They initialize $T_0$ as 100 evenly spaced thresholds between the $0.0001$ and $0.9999$ quantiles of a feature. At each step, they drop whichever single threshold $\tau \in T_k$ yields the largest increase in average univariate $R^2$ across all 14 target markets, stopping when no removal improves the average. On $TFI$, this raises average $R^2$ by $2.5\times$ across the 14 venues (ranging from $+20\%$ on Bybit BTC perpetual to $7.3\times$ on Deribit). On $PRET$, average $R^2$ rises $28\%$ (up to $2.11\times$ on FTX, though it falls $33\%$ on Bybit USDT perpetual, where the untransformed feature is retained). Neither $IMB$ ($+3\%$) nor $DIV$ ($-5\%$) gains materially, which suggests both features are already close to linear in $500\text{ ms}$ returns.
+
+To reduce collinearity across lookbacks, each multi-horizon feature keeps the single window $\delta^*$ that maximizes average cross-market univariate $R^2$. For both $TFI$ and $PRET$, neither boundary ($100\text{ ms}$ or $2000\text{ ms}$) is selected for any market; $500\text{ ms}$ wins most often (8 of 14 markets for $TFI$, 6 of 14 for $PRET$). For $DIV$, selected windows lie between $5\text{ s}$ and $38\text{ s}$.
+
+## Lead-lag structure and the fee inversion
+
+To map pairwise cross-impact, the authors fit 196 five-feature OLS models $M_{ij}$ that predict $500\text{ ms}$ returns on target market $i$ from source market $j$'s features (plus $DIV^{ij}$). Even a single source venue yields an average $R^2_{ij}$ of $9.6\%$ (median $9.0\%$) at $500\text{ ms}$ and $10.4\%$ (median $9.2\%$) at $1000\text{ ms}$. Pairwise $R^2_{ij}$ peaks at $25.9\%$ when Binance USDT perpetual predicts FTX and falls to roughly $1\%$ when Bybit USDT predicts Binance USDT. Ranking sources by mean $R^2$ across targets puts five Binance and Huobi contracts at the top (`binancecmfut_BTC/USD`, `thbdm_BTC-USDT`, `binancefut_BTC/USDT`, `hbdm_BTC-USD`, and `hbdm_BTC_CQ`). Ranking targets by predictability puts Bybit, FTX, and Bitmex perpetuals at the top as laggards.
+
+Because $R^2$ is dimensionless and ignores execution costs, the authors pair each model $M_{ij}$ with a unit-position taker walk-forward on February 28–March 1. The strategy buys at top ask when the forecast exceeds its in-sample 95th percentile $T_{ij}$ (if position $\le 0$) and sells at top bid below $-T_{ij}$ (if position $\ge 0$). They evaluate three cumulative basis-point PnL matrices:
+
+1. **$\operatorname{PnL}_1$ (spread only, zero fee):** averages roughly $+11{,}000\text{ bps}$ over two days and tracks the $R^2$ ordering (Bybit and Bitmex highest as targets; Binance and Huobi strongest as sources). Top-of-book size is often under \$1,000, however, so this PnL is not scalable.
+2. **$\operatorname{PnL}_2$ (default taker fee, 4–7.5 bps):** every pair is negative (average $-18{,}899\text{ bps}$; smallest loss $-2{,}819\text{ bps}$).
+3. **$\operatorname{PnL}_3$ (VIP taker fee, 1.5–7.5 bps):** averages $-9{,}621\text{ bps}$, and the ranking **inverts**. Leading low-fee venues such as Binance USDT perpetual move near the top, while lagging high-fee venues such as Bitmex drop near the bottom. The highest pairwise result is Huobi spot predicted by Binance BTC perpetual ($+11{,}426\text{ bps}$), though top-of-book depth on Huobi spot is often only single-digit dollars.
+
+<MarginFigure
+  src="/images/bitcoin-cross-impact/fee-wedge.svg"
+  alt="Diagram comparing two venues with identical 5 bps net exchange take: a 5/0 leader and a 10/5 laggard"
+  caption="Holding net exchange revenue (fee − rebate ≈ 5 bps) fixed, shifting both upward raises the taker hurdle and cushions passive makers, predisposing a venue to lag."
+/>
+
+The paper accounts for this inversion through a fee-regime mechanism. Across competing exchanges, net exchange take per matched trade stays near a uniform wedge, $\operatorname{fee}_i - \operatorname{rebate}_i \approx 5\text{ bps}$, yet exchanges split that wedge differently. Compare a venue with $(\text{fee}, \text{rebate}) = (5, 0)\text{ bps}$ against one with $(10, 5)\text{ bps}$. An informed taker sends a buy order on venue $i$ only when:
+
+$$
+\mathbb{E}\!\left[\left(\frac{p_{t+h,i}}{p_{t,i}} - 1\right)\cdot 10000\right] > \operatorname{fee}_i
+$$
+
+A higher taker fee raises the signal hurdle required to trade aggressively, slowing price discovery. At the same time, a larger maker rebate lets passive liquidity providers absorb more adverse selection before cancelling resting orders. Both effects push high-fee, high-rebate venues to lag. High $R^2$ on a high-fee venue is therefore partly a consequence of its fee schedule rather than tradeable taker alpha. Taker profit requires *excess* laggardness beyond what a venue's fee tier implies, or a VIP taker fee low enough to clear modest predictability.
+
+## Combining all 14 venues: OLS, LASSO, and meta models
+
+Surviving market makers update quotes using every liquid venue at once, which explains why single-venue predictors rarely clear fees. Section 5 combines all 70 covariates across three linear model families on the same February 28–March 1 test window:
+
+| Model family | Covariates | 500 ms $R^2_{\text{oos}}$ range | Mean $\operatorname{PnL}_1$ (bps) | Mean $\operatorname{PnL}_3$ (bps) |
+| --- | --- | --- | --- | --- |
+| Baseline OLS | 70 | 0.094 – 0.289 | 17,695 | −4,666 |
+| LASSO ($\lambda = 0.016$) | 28 – 45 (mean 38) | 0.087 – 0.281 | 16,768 | −5,145 |
+| LASSO ($\lambda = 0.032$) | 20 – 40 (mean 29) | 0.076 – 0.279 | 16,521 | −5,302 |
+| Meta OLS | 5 | 0.055 – 0.261 | 13,402 | −4,114 |
+
+Baseline 70-feature OLS retains $91\%$ of its in-sample $500\text{ ms}$ $R^2$ out of sample. The largest gap occurs on FTX (down $25\%$, from $0.364$ to $0.273$), whereas Bybit BTC perpetual stays nearly flat ($0.294$ in-sample vs. $0.289$ out-of-sample). Comparing horizons provides a structural diagnostic of lead-lag speed. Lagging venues become *more* predictable at $1000\text{ ms}$ than at $500\text{ ms}$ (`bitmex_BTC/USD` rises from $0.193$ to $0.270$ out of sample; `tbybit_BTC/USDT` from $0.219$ to $0.280$), which indicates that cross-venue price gaps can persist past half a second. Leading venues decay across the same interval (`binancefut_BTC/USDT` drops from $0.094$ to $0.069$; `huobipro_BTC/USDT` from $0.191$ to $0.126$) as new information arrives between $t + 500\text{ ms}$ and $t + 1000\text{ ms}$.
+
+Adding $L^1$ regularization across $\lambda \in \{0.001 \cdot 2^k \mid k = 0, \ldots, 8\}$ does not improve out-of-sample $R^2$ over OLS, but it shows how much redundancy sits in the 70 correlated inputs ($500\text{ ms}$ past returns correlate at $0.2$ to $0.7$ across venues). At $\lambda = 0.016$ (mean 38 nonzero coefficients), models retain $97.2\%$ of $\lambda = 0.001$ out-of-sample $R^2$; at $\lambda = 0.032$ (mean 29 coefficients), they lose $5.9\%$. Under heavy shrinkage ($\lambda = 0.256$, leaving 1 to 6 features per target), every surviving covariate comes exclusively from Binance or Huobi, with transformed $TFI$ selected most often.
+
+The third specification compresses each feature class into a single $R^2$-weighted **meta feature** for target $i$:
+
+$$
+mF^i_t := \sum_{j=1}^{14} \alpha^{F}_{ij} F^j_t, \qquad \alpha^{F}_{ij} := \frac{R^2_{ij}}{\max_k R^2_{ik}}
+$$
+
+OLS is then fitted on five covariates ($mIMB^a, mIMB^b, mTFI, mPRET, mDIV$). Every coefficient across all 14 models is statistically significant; the smallest $|t|$-statistic is $2.11$ ($p = 0.04$) on Okex quarterly futures $mPRET$. Although $500\text{ ms}$ out-of-sample $R^2$ drops $23.7\%$ relative to 70-feature OLS and zero-fee $\operatorname{PnL}_1$ falls to the lowest average of all tested models ($13{,}402$ vs. $17{,}695\text{ bps}$), the 5-feature meta model achieves the **highest average VIP-fee $\operatorname{PnL}_3$** ($-4{,}114$ vs. $-4{,}666\text{ bps}$). Turnover explains the reversal: the meta strategy executes $25.3\%$ fewer trades than baseline OLS (and less than half as many on Huobi spot and quarterly futures), cutting cumulative fee drag.
+
+<Figure
+  fullWidth
+  src="/images/bitcoin-cross-impact/fee-lead-lag-scatter.svg"
+  alt="Two-panel figure plotting out-of-sample R squared against VIP taker fee and comparing two-day VIP PnL_3 for Baseline OLS and Meta models across all 14 markets"
+  caption="Left: 500 ms out-of-sample R² (Baseline OLS) against VIP taker fee. Only the four venues with VIP fees below 2 bps clear taker costs; FTX combines high predictability with the lowest VIP fee (1.5 bps), while Bybit and Bitmex fail despite high R². Right: two-day cumulative PnL₃ comparing 70-feature OLS against the 5-feature meta model."
+/>
+
+Across every multi-venue model, default-fee $\operatorname{PnL}_2$ is negative on all 14 markets ($-8{,}187$ to $-28{,}251\text{ bps}$ for OLS; $-6{,}377$ to $-19{,}357\text{ bps}$ for Meta). Under VIP fees ($\operatorname{PnL}_3$), the same four venues with VIP fees below $2\text{ bps}$ turn positive in both baseline and meta models: FTX perpetual ($+9{,}652$ / $+9{,}320\text{ bps}$), Huobi spot ($+5{,}645$ / $+10{,}007\text{ bps}$, constrained by thin top quotes), Binance BTC perpetual ($+2{,}648$ / $+1{,}672\text{ bps}$), and Binance USDT perpetual ($+697$ / $+2{,}036\text{ bps}$). Because top fee tiers require roughly \$500M to \$1B in monthly volume or native token holdings, taker profitability concentrates in the lowest fee brackets.
+
+## Live market-making on Bybit
+
+High-fee laggards penalize taker strategies, but they offer the largest maker rebates. On the Bybit BTC perpetual, passive fills earn a $2.5\text{ bps}$ rebate per leg ($5\text{ bps}$ per roundtrip), the highest in the dataset. A passive maker earns that rebate on every fill and turns a profit whenever it cancels resting quotes before adverse selection exceeds $2.5\text{ bps}$.<Sidenote>Passive fills experience adverse selection by construction: a fill occurs when an aggressor crosses your quote, shifting the microprice $p_m = (p_b q_b + p_a q_a)/(q_b + q_a)$ against your fill price.</Sidenote>
+
+### Why maker backtesting fails on Level 2 snapshots
+
+Taker backtests assume immediate execution against observed top quotes. Passive backtesting is harder because execution depends on whether a historical taker trade would have reached your order in the price-time queue. Beyond two milder uncertainties (passive order market impact and cancel-vs-fill latency races), Level 2 snapshot feeds make queue position unobservable.
+
+The authors illustrate this with a three-snapshot sequence. At $t_1$, a hypothetical ask joins behind \$386k of top-ask liquidity. At $t_2$, another \$2,122k enters behind it. At $t_3$, \$2,165k is cancelled from the top ask. Without Level 3 order IDs, it is impossible to tell whether cancellations came from ahead of or behind the hypothetical order; it could now sit first or last in the queue when a \$100k buy arrives at $t_3 + \epsilon$. Because crypto exchanges did not provide Level 3 feeds, the authors test their maker strategy with live capital.
+
+### The `metaMM` bot and cancel-threshold calibration
+
+Running on AWS Singapore (cloud-colocated with Bybit at $<1\text{ ms}$ latency), the live system recomputes all features and the $1000\text{ ms}$ Bybit meta model $F_i(x_t)$ in $0\text{–}2\text{ ms}$, updating every $5\text{–}10\text{ ms}$. Two coupled bots quote a fixed \$2,000 clip at `top_bid + tick` (sell) and `top_ask - tick` (buy). They alternate sides strictly ($|P_t| \le 2{,}000$ USD) so realized PnL is not dominated by directional inventory swings. A resting sell order is cancelled whenever $F_i(x_t) > T$, and a resting bid whenever $F_i(x_t) < -T$. Exchange API rate limits require two posting guards: remaining quota $\operatorname{rrl}_t > 1$ (reserving a slot to cancel) and an empirical $mTFI$ filter so rapid threshold crossings near $T$ do not exhaust per-minute request limits.
+
+Rather than tuning $T$ by live trial and error, the authors infer it from other market makers' cancellations in the February 22–March 1 data. They collect the set $\mathcal{F}$ of timestamps where top-ask liquidity drops from above the second quartile to below the first quartile within $500\text{ ms}$ at an unchanged price (moments when resting sellers pull their quotes). On $\mathcal{F}$, meta-model predictions have a median of $1.83$ (mean $2.04$, sd $5.14$), versus a median of $0.44$ (mean $0.47$, sd $7.88$) on unconditional samples. Conditioned on $F_i(x_t) > 1.83$, the top ask rises by roughly $2.5\text{ bps}$ over the next few seconds, matching Bybit's $2.5\text{ bps}$ per-leg rebate breakeven. They fix $T = 1.83$.
+
+### Live results versus a never-cancel benchmark
+
+The `metaMM` bots ran live from July 8 to July 13, 2021 (more than four months after the February model calibration). They turned over \$1.537M in notional volume (\$11.81k/hr), with a median of $328\text{ s}$ between opposite-side fills. For comparison, a naive benchmark ($T = \infty$, never cancelling, with $20\times$ smaller \$100 clips to cap losses) ran from July 17 to July 18, 2021. It turned over \$153.26k (\$8.15k/hr), with a median fill gap of $27\text{ s}$.<Sidenote>The authors also note an earlier live run in late February and March 2021 with clips up to \$20k that turned over more than \$100M in notional volume under a slightly different design and achieved slightly higher margins.</Sidenote>
+
+| Live strategy | Window (July 2021) | Clip size | Volume | Median fill gap | Spread PnL / roundtrip | Net PnL (+5 bps rebate) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `metaMM` ($T = 1.83$) | Jul 8 – Jul 13 | \$2,000 | \$1.537M | 328 s | −4.4749 bps | +0.5251 bps |
+| Naive benchmark ($T = \infty$) | Jul 17 – Jul 18 | \$100 | \$153.26k | 27 s | −6.8184 bps | −1.8184 bps |
+
+Measuring average price movement against fill prices across horizons from $0.5\text{ s}$ to $4800\text{ s}$ isolates the source of the gain. After an initial $10\text{ s}$ settling period, `metaMM` avoids roughly $1\text{ bps}$ of adverse selection per fill relative to the benchmark and exhibits lower adverse-move standard deviation at every horizon past $0.5\text{ s}$. That roughly $1\text{ bps}$ per-leg reduction shifts roundtrip return after the $5\text{ bps}$ rebate from $-1.82\text{ bps}$ to $+0.53\text{ bps}$.
+
+<Figure
+  src="/images/bitcoin-cross-impact/adverse-selection-curves.svg"
+  alt="Line plot of mean adverse price move from 0.5 seconds to 4800 seconds after fills for metaMM and naive benchmark against the -2.5 bps Bybit maker rebate"
+  caption="Mean adverse move after passive fills on Bybit BTC perpetual (Tables 12 and 13). After 10 seconds, metaMM avoids ~1 bps of adverse selection per fill relative to the never-cancel benchmark, staying above the −2.5 bps rebate breakeven out to 600 s."
+/>
+
+## Caveats and open questions
+
+Three limitations bound how these findings read today:
+
+1. **Venue rankings are specific to 2021; the fee-regime mechanism is structural.** The dataset spans February to July 2021. FTX collapsed in November 2022, Huobi and Okex rebranded, and fee tiers, tick sizes, and market shares have shifted. What carries over is the separation between raw predictability ($R^2$) and excess predictability above a venue's fee-implied baseline.
+2. **Non-simultaneous live comparison.** The live `metaMM` and naive benchmark runs did not overlap in time (July 8–13 vs. July 17–18), used different order sizes (\$2,000 vs. \$100), and `metaMM` added an empirically tuned $mTFI$ posting filter to protect API rate limits. Volatility regimes shift across consecutive weeks, so the $+0.53\text{ bps}$ versus $-1.82\text{ bps}$ gap confounds the cancel rule with week-to-week market conditions.
+3. **Capacity and single-week training.** Offline regressions rely on six training days and two test days during a high-volatility bull market, and taker backtests assume top-of-book fills without walking the book. Scaling the maker strategy beyond \$2,000 clips requires multi-level quoting and inventory-skewed pricing. The authors leave those extensions, along with cross-asset spillovers from Ethereum and equities, for future work.

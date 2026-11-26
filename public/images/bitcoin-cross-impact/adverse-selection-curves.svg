@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 288" width="560" height="288" role="img" aria-label="Mean adverse price move after passive fills from 0.5 seconds to 4800 seconds for metaMM versus naive benchmark">
+  <defs>
+    <style>
+      .hd { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #171717; font-size: 11px; font-weight: 500; }
+      .lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 10.5px; font-weight: 500; }
+      .ax { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c5b56; font-size: 10px; }
+      .ann { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 9.5px; }
+    </style>
+  </defs>
+
+  <!-- Shaded alpha gap -->
+  <path d="M 56.0,55.5 L 153.4,80.4 L 182.8,95.0 L 229.2,119.3 L 258.6,135.5 L 297.4,150.6 L 326.7,159.8 L 356.0,146.3 L 385.3,183.5 L 414.7,185.1 L 444.0,121.4 L 444.0,193.2 L 414.7,203.0 L 385.3,198.6 L 356.0,190.0 L 326.7,204.0 L 297.4,207.3 L 258.6,186.8 L 229.2,178.1 L 182.8,151.1 L 153.4,117.1 L 56.0,54.5 Z" fill="#1f6f5b" fill-opacity="0.08"/>
+
+  <!-- Breakeven line at -2.5 bps (Bybit maker rebate per leg) -->
+  <line x1="56" y1="163.0" x2="444" y2="163.0" stroke="#8c6718" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <text x="452" y="166.5" class="ann" fill="#8c6718">&#x2212;2.5 bps rebate</text>
+
+  <!-- Detached range-frame axes -->
+  <line x1="56" y1="250" x2="444" y2="250" stroke="#78756c" stroke-width="0.9"/>
+  <line x1="50" y1="28" x2="50" y2="244" stroke="#78756c" stroke-width="0.9"/>
+
+  <text x="50" y="15" class="hd">Mean adverse price move after fill (bps)</text>
+  <line x1="46" y1="28.0" x2="50" y2="28.0" stroke="#78756c" stroke-width="0.9"/>
+  <text x="42" y="31.5" text-anchor="end" class="ax">0</text>
+  <line x1="46" y1="82.0" x2="50" y2="82.0" stroke="#78756c" stroke-width="0.9"/>
+  <text x="42" y="85.5" text-anchor="end" class="ax">−1</text>
+  <line x1="46" y1="136.0" x2="50" y2="136.0" stroke="#78756c" stroke-width="0.9"/>
+  <text x="42" y="139.5" text-anchor="end" class="ax">−2</text>
+  <line x1="46" y1="190.0" x2="50" y2="190.0" stroke="#78756c" stroke-width="0.9"/>
+  <text x="42" y="193.5" text-anchor="end" class="ax">−3</text>
+  <line x1="46" y1="244.0" x2="50" y2="244.0" stroke="#78756c" stroke-width="0.9"/>
+  <text x="42" y="247.5" text-anchor="end" class="ax">−4</text>
+  <line x1="56.0" y1="250" x2="56.0" y2="254" stroke="#78756c" stroke-width="0.9"/>
+  <text x="56.0" y="267" text-anchor="middle" class="ax">0.5s</text>
+  <line x1="153.4" y1="250" x2="153.4" y2="254" stroke="#78756c" stroke-width="0.9"/>
+  <text x="153.4" y="267" text-anchor="middle" class="ax">5s</text>
+  <line x1="182.8" y1="250" x2="182.8" y2="254" stroke="#78756c" stroke-width="0.9"/>
+  <text x="182.8" y="267" text-anchor="middle" class="ax">10s</text>
+  <line x1="258.6" y1="250" x2="258.6" y2="254" stroke="#78756c" stroke-width="0.9"/>
+  <text x="258.6" y="267" text-anchor="middle" class="ax">1m</text>
+  <line x1="326.7" y1="250" x2="326.7" y2="254" stroke="#78756c" stroke-width="0.9"/>
+  <text x="326.7" y="267" text-anchor="middle" class="ax">5m</text>
+  <line x1="385.3" y1="250" x2="385.3" y2="254" stroke="#78756c" stroke-width="0.9"/>
+  <text x="385.3" y="267" text-anchor="middle" class="ax">20m</text>
+  <line x1="444.0" y1="250" x2="444.0" y2="254" stroke="#78756c" stroke-width="0.9"/>
+  <text x="444.0" y="267" text-anchor="middle" class="ax">80m</text>
+  <text x="250.0" y="282" text-anchor="middle" class="ax">Time after fill &#948; (log scale)</text>
+  <line x1="297.4" y1="154.6" x2="297.4" y2="203.3" stroke="#1f6f5b" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="303.4" y="181.9" class="ann" fill="#1f6f5b">+1.05 bps</text>
+  <path d="M 56.0,54.5 L 153.4,117.1 L 182.8,151.1 L 229.2,178.1 L 258.6,186.8 L 297.4,207.3 L 326.7,204.0 L 356.0,190.0 L 385.3,198.6 L 414.7,203.0 L 444.0,193.2" fill="none" stroke="#a83832" stroke-width="1.9"/>
+  <path d="M 56.0,55.5 L 153.4,80.4 L 182.8,95.0 L 229.2,119.3 L 258.6,135.5 L 297.4,150.6 L 326.7,159.8 L 356.0,146.3 L 385.3,183.5 L 414.7,185.1 L 444.0,121.4" fill="none" stroke="#1f6f5b" stroke-width="2.1"/>
+  <circle cx="56.0" cy="54.5" r="2.4" fill="#a83832"/>
+  <circle cx="153.4" cy="117.1" r="2.4" fill="#a83832"/>
+  <circle cx="182.8" cy="151.1" r="2.4" fill="#a83832"/>
+  <circle cx="229.2" cy="178.1" r="2.4" fill="#a83832"/>
+  <circle cx="258.6" cy="186.8" r="2.4" fill="#a83832"/>
+  <circle cx="297.4" cy="207.3" r="2.4" fill="#a83832"/>
+  <circle cx="326.7" cy="204.0" r="2.4" fill="#a83832"/>
+  <circle cx="356.0" cy="190.0" r="2.4" fill="#a83832"/>
+  <circle cx="385.3" cy="198.6" r="2.4" fill="#a83832"/>
+  <circle cx="414.7" cy="203.0" r="2.4" fill="#a83832"/>
+  <circle cx="444.0" cy="193.2" r="2.4" fill="#a83832"/>
+  <circle cx="56.0" cy="55.5" r="2.6" fill="#1f6f5b"/>
+  <circle cx="153.4" cy="80.4" r="2.6" fill="#1f6f5b"/>
+  <circle cx="182.8" cy="95.0" r="2.6" fill="#1f6f5b"/>
+  <circle cx="229.2" cy="119.3" r="2.6" fill="#1f6f5b"/>
+  <circle cx="258.6" cy="135.5" r="2.6" fill="#1f6f5b"/>
+  <circle cx="297.4" cy="150.6" r="2.6" fill="#1f6f5b"/>
+  <circle cx="326.7" cy="159.8" r="2.6" fill="#1f6f5b"/>
+  <circle cx="356.0" cy="146.3" r="2.6" fill="#1f6f5b"/>
+  <circle cx="385.3" cy="183.5" r="2.6" fill="#1f6f5b"/>
+  <circle cx="414.7" cy="185.1" r="2.6" fill="#1f6f5b"/>
+  <circle cx="444.0" cy="121.4" r="2.6" fill="#1f6f5b"/>
+  <text x="452" y="124.9" class="lbl" fill="#1f6f5b">metaMM</text>
+  <text x="452" y="196.7" class="lbl" fill="#a83832">Naive benchmark</text>
+</svg>
